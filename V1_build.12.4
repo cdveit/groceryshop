@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#121212"><title>GroceryShop</title>
+<style>
+:root{--bg:#f2f6f5;--card:#fff;--p2:#f7faf9;--ink:#1b2a29;--mute:#5f706d;--line:#cdd8d5;--acc:#0f766e;--on:#fff;--bad:#c62828;--ok:#1b7f4b;--s-0:#e5484d;--s-1:#f08c00;--s-2:#d9b200;--s-3:#3b7bf0;--s-4:#2f9e6b;--s-5:#c154c1;color-scheme:light}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 16px;background:var(--card);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:8px;font-weight:700}.logo{width:26px;height:26px;border-radius:7px;background:var(--acc);color:var(--on);display:grid;place-items:center;font-size:.85rem}
+h1{font-size:1rem;font-weight:600;margin:0;flex:1 1 220px}h2{font-size:.95rem;margin:14px 0 6px;color:var(--mute);font-weight:600}.acts{display:flex;gap:8px;flex-wrap:wrap}
+button{font:inherit;cursor:pointer;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:6px 12px;min-height:34px}
+.pri{background:var(--acc);color:var(--on);border-color:var(--acc);font-weight:600}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.split{display:grid;grid-template-columns:1fr}@media(min-width:860px){.split{grid-template-columns:1fr 1fr;min-height:calc(100vh - 56px)}}
+.left{background:var(--card);padding:14px 16px;display:flex;flex-direction:column}.right{padding:16px 20px}
+.lh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px}
+.lbl{font:700 .68rem ui-monospace,Menlo,monospace;letter-spacing:.12em;color:var(--acc);margin:0 0 4px}.hint{font-size:.82rem;color:var(--mute);margin:0}
+.tn{font-weight:600;font-size:.75rem}.tn small{font-weight:400;color:var(--mute)}.tn input{font-weight:600;border-color:var(--acc)}
+label{display:block;font-size:.78rem;color:var(--mute);margin-bottom:8px}
+input,select,textarea{display:block;width:100%;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px 10px;margin-top:4px}
+textarea#out{flex:1;min-height:340px;font:13px/1.65 ui-monospace,Menlo,Consolas,monospace;border-color:var(--acc);resize:none;margin-top:12px;padding:14px}
+.foot{font-size:.75rem;color:var(--mute);margin:8px 0 0}
+#team-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;margin-top:14px}
+.pc{display:flex;gap:10px;align-items:center;background:var(--p2);border:1px solid var(--line);border-radius:8px;padding:12px}
+.pc img{width:96px;height:96px;object-fit:contain;flex:none}.pc pre{margin:0;font:11px/1.6 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-word;color:var(--mute)}.pc pre b{color:var(--c)}
+.empty{grid-column:1/-1;text-align:center;padding:60px 10px;color:var(--mute)}.empty h2{color:var(--ink);font-size:1.3rem;margin:0 0 6px}.empty button{margin-top:10px}
+#drawer{position:fixed;inset:0;z-index:40;background:var(--bg);overflow:auto}
+.dtop{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;padding:10px 16px;background:var(--card);border-bottom:1px solid var(--line)}
+.dbody{max-width:680px;margin:0 auto;padding:14px}
+#tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px;padding-bottom:2px}
+#tabs button{flex:0 0 64px;height:68px;border-radius:10px;padding:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:.68rem;overflow:hidden}
+#tabs [aria-selected=true]{border-color:var(--acc);background:var(--p2);box-shadow:0 0 0 1px var(--acc)}
+#tabs img{width:40px;height:40px;object-fit:contain}#tabs span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+.head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}.head .f{flex:1 1 180px}.head img{width:64px;height:64px;object-fit:contain}
+.ty{font-size:.75rem;border:1px solid var(--c);color:var(--c);border-radius:10px;padding:1px 8px;margin-right:4px}
+input[data-d]{padding-right:28px;background-image:linear-gradient(45deg,transparent 50%,var(--mute) 50%),linear-gradient(135deg,var(--mute) 50%,transparent 50%);background-position:calc(100% - 15px) 55%,calc(100% - 10px) 55%;background-size:5px 5px;background-repeat:no-repeat}
+input.warn{border-color:var(--bad)}.two{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.th,.st{display:grid;grid-template-columns:38px 36px 28px 1fr 54px 40px;gap:6px;align-items:center}
+.th{font-size:.75rem;color:var(--mute);margin-bottom:2px}.th span:nth-child(n+2),.st b,.st em{text-align:center}
+.st{margin-bottom:4px}.st input{margin:0;padding:5px 6px}.st input[type=range]{padding:0;border:0;background:none;accent-color:var(--acc)}
+.st span{font-size:.85rem}.st b{font-variant-numeric:tabular-nums}.st em{font-style:normal;color:var(--mute)}.st em.p{color:var(--ok)}.st em.m{color:var(--bad)}
+.bar{display:flex;gap:2px;height:12px;border-radius:6px;overflow:hidden;background:var(--line);margin:10px 0 4px}.bar i{display:block;min-width:0}.bar i:last-child{background:transparent}
+#tot{font-size:.82rem;color:var(--mute)}#tot.bad{color:var(--bad);font-weight:600}
+#dd{position:fixed;z-index:60;margin:0;padding:4px 0;list-style:none;background:var(--card);border:1px solid var(--acc);border-radius:8px;max-height:min(260px,40vh);overflow:auto;box-shadow:0 6px 20px #0003}
+#dd li{padding:7px 12px;cursor:pointer}#dd li.on,#dd li:hover{background:var(--acc);color:var(--on)}#dd li.no{color:var(--mute);cursor:default}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 16px;border-radius:8px;max-width:90vw;z-index:70;font-size:.85rem}
+</style></head><body>
+<header class="top"><div class="brand"><span class="logo">G</span>GroceryShop</div><h1>Pokémon Champions Team Builder</h1>
+<div class="acts"><button id="clr">Clear</button><button class="bv">Build visually</button><button id="dl">Download .txt</button><button id="copy" class="pri">Copy team</button></div></header>
+<div class="split">
+<section class="left"><div class="lh"><div><p class="lbl">SHOWDOWN EXPORT</p><p class="hint">Type or paste. Separate Pokémon with a blank line.</p></div><button id="more">+ More details</button></div>
+<div id="md" hidden><label>Replica code (saved in this browser only)<input id="rep" maxlength="10" placeholder="10 characters" autocomplete="off"></label></div>
+<label class="tn">Team name <small>(optional)</small><input id="tname" placeholder="Sample OU Team" autocomplete="off"></label>
+<textarea id="out" spellcheck="false" aria-label="Showdown team text"></textarea><p class="foot">Drafts stay in this browser.</p></section>
+<section class="right"><p class="lbl">LIVE TEAM</p><p class="hint" id="rec"></p><div id="team-cards"></div>
+<p class="foot" style="margin-top:20px">Names, stats and sprites come from Pokémon Showdown. Unofficial fan tool, not affiliated with Nintendo, The Pokémon Company, or Pokémon Showdown. Legality is not checked.</p></section></div>
+<div id="drawer" hidden><div class="dtop"><b>Build visually</b><button id="done" class="pri">Done</button></div><div class="dbody"><div id="tabs" role="tablist"></div><section id="ed" class="card"></section></div></div>
+<ul id="dd" hidden></ul><div id="toast" hidden></div>
+<script>
+const $=i=>document.getElementById(i),ST=['HP','Atk','Def','SpA','SpD','Spe'],NL='habcds';
+const SM={hp:0,atk:1,def:2,spa:3,spatk:3,satk:3,spd:4,spdef:4,sdef:4,spe:5,speed:5};
+const NAT={Lonely:'ab',Brave:'as',Adamant:'ac',Naughty:'ad',Bold:'ba',Relaxed:'bs',Impish:'bc',Lax:'bd',Timid:'sa',Hasty:'sb',Jolly:'sc',Naive:'sd',Modest:'ca',Mild:'cb',Quiet:'cs',Rash:'cd',Calm:'da',Gentle:'db',Sassy:'ds',Careful:'dc'};
+const NEUT=['Hardy','Docile','Serious','Bashful','Quirky'];
+const TC={Normal:'#8a8f98',Fire:'#e0601f',Water:'#2f7fd8',Electric:'#c9a100',Grass:'#3a9d3f',Ice:'#34a9bf',Fighting:'#c2412f',Poison:'#9a45b8',Ground:'#b08a2e',Flying:'#6f8be0',Psychic:'#e0488e',Bug:'#7ea01c',Rock:'#a08c2a',Ghost:'#6a54a8',Dragon:'#6b46e0',Dark:'#6a5650',Steel:'#7390a3',Fairy:'#e07da0'};
+const id=s=>(s||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const blank=()=>({sp:'',item:'',ab:'',nat:'',sps:[0,0,0,0,0,0],mv:['','','','']});
+const D={dex:{},moves:{},items:{},abil:{}},LD={},OP={dex:[],moves:[],items:[],abil:[]};let cur=0,team,convd=false;
+try{team=JSON.parse(localStorage.getItem('champ-team'))}catch(e){}
+if(!Array.isArray(team)||team.length!=6)team=Array.from({length:6},blank);
+const save=()=>{try{localStorage.setItem('champ-team',JSON.stringify(team))}catch(e){}};
+let tt;const say=m=>{const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,4500)};
+const names=(o,f)=>Object.values(o).filter(x=>x&&x.name&&!['CAP','Custom'].includes(x.isNonstandard)&&(!f||f(x))).map(x=>x.name).sort();
+const norm=(t,n)=>{const x=t[id(n)];return x&&x.name?x.name:n};
+const SP='https://play.pokemonshowdown.com/sprites/',SU=(a,n)=>SP+['dex/'+a+'.png','gen5/'+a+'.png','ani/'+a+'.gif'][n];
+const sid=s=>{const b=D.dex[id(s.sp)];return b?id(b.baseSpecies||b.name)+(b.forme?'-'+id(b.forme):''):''};
+function fb(im){const n=+im.dataset.n+1;if(n<3){im.dataset.n=n;im.src=SU(im.dataset.sid,n)}else im.style.visibility='hidden'}
+function setImg(im,a){if(!im)return;if(!a){im.style.visibility='hidden';return}if(im.dataset.sid!=a){im.dataset.sid=a;im.dataset.n=0;im.style.visibility='';im.src=SU(a,0)}}
+const natLabel=n=>NAT[n]?`${n} (+${ST[NL.indexOf(NAT[n][0])]} -${ST[NL.indexOf(NAT[n][1])]})`:n;
+const nm=(s,i)=>{const n=NAT[s.nat]||'';return n[0]&&NL.indexOf(n[0])==i?11:n[1]&&NL.indexOf(n[1])==i?9:10};
+const fin=(s,i)=>{const b=D.dex[id(s.sp)];if(!b||!b.baseStats)return'';const base=b.baseStats[['hp','atk','def','spa','spd','spe'][i]],p=s.sps[i];return i==0?base+p+75:Math.floor((base+p+20)*nm(s,i)/10)};
+function ex(s){if(!s.sp)return'';const L=[s.sp+(s.item?' @ '+s.item:'')];if(s.ab)L.push('Ability: '+s.ab);L.push('Level: 50');
+ const e=s.sps.map((v,i)=>v?v+' '+ST[i]:'').filter(Boolean).join(' / ');if(e)L.push('EVs: '+e);
+ if(s.nat)L.push(s.nat+' Nature');s.mv.filter(Boolean).forEach(m=>L.push('- '+m));return L.join('\n')}
+const conv=e=>{const r=e.map(v=>v>=4?Math.min(32,((v-4)>>3)+1):0);let t=r.reduce((a,b)=>a+b,0);while(t-->66)r[r.indexOf(Math.max(...r))]--;return r};
+function parse(t){return t.replace(/\r/g,'').split(/\n\s*\n/).map(b=>b.trim()).filter(Boolean).slice(0,6).map(b=>{
+ const s=blank(),L=b.split('\n').map(x=>x.trim());let[l,it]=L[0].split(' @ ');l=l.trim().replace(/\s\((M|F)\)$/,'');
+ const m=l.match(/^.*\(([^()]+)\)$/);s.sp=norm(D.dex,m?m[1]:l);s.item=norm(D.items,(it||'').trim());let ev=null,mc=0;
+ L.slice(1).forEach(x=>{
+  if(/^ability:/i.test(x))s.ab=norm(D.abil,x.slice(8).trim());
+  else if(/^evs:/i.test(x)){ev=[0,0,0,0,0,0];x.slice(4).split('/').forEach(p=>{const q=p.trim().match(/^(\d+)\s*(\w+)$/);if(q&&q[2].toLowerCase() in SM)ev[SM[q[2].toLowerCase()]]=+q[1]})}
+  else if(/ nature$/i.test(x)){const n=x.replace(/ nature$/i,'').trim(),k=n.charAt(0).toUpperCase()+n.slice(1).toLowerCase();if(NAT[k]||NEUT.includes(k))s.nat=k}
+  else if(x[0]=='-'&&mc<4)s.mv[mc++]=norm(D.moves,x.slice(1).trim())});
+ if(ev){if(ev.some(v=>v>32)||ev.reduce((a,b)=>a+b,0)>66){s.sps=conv(ev);convd=true}else s.sps=ev}return s})}
+let lastSig='';function tabs(){lastSig=team.map(s=>s.sp).join('|');$('tabs').innerHTML=team.map((s,i)=>{const u=sid(s);return`<button role="tab" aria-selected="${i==cur}" data-t="${i}">${u?`<img src="${SU(u,0)}" data-sid="${u}" data-n="0" alt="" onerror="fb(this)">`:'<b>+</b>'}<span>${esc(s.sp||'Empty')}</span></button>`}).join('')}
+function render(){hidedd();tabs();
+ const s=team[cur],no=Object.keys(NAT).concat(NEUT).sort().map(n=>`<option value="${n}"${s.nat==n?' selected':''}>${natLabel(n)}</option>`).join('');
+ $('ed').innerHTML=`<div class="head"><img id="sp-img" alt="" data-n="0" onerror="fb(this)"><div class="f"><label>Pokemon<input data-f="sp" data-d="dex" autocomplete="off" value="${esc(s.sp)}"></label><div id="types"></div></div></div>
+ <div class="two"><label>Item<input data-f="item" data-d="items" autocomplete="off" value="${esc(s.item)}"></label>
+ <label>Ability<input data-f="ab" data-d="abil" autocomplete="off" value="${esc(s.ab)}"></label></div>
+ <label>Nature<select data-f="nat"><option value="">None</option>${no}</select></label>
+ <div class="two">${s.mv.map((m,i)=>`<label>Move ${i+1}<input data-m="${i}" data-d="moves" autocomplete="off" value="${esc(m)}"></label>`).join('')}</div>
+ <h2>Stat points (level 50)</h2><div class="th"><span></span><span>Base</span><span>Mod.</span><span></span><span>SPs</span><span>Stat</span></div>
+ ${ST.map((n,i)=>`<div class="st"><span>${n}</span><em data-base="${i}"></em><em data-mod="${i}"></em><input type="range" min="0" max="32" data-s="${i}" value="${s.sps[i]}" aria-label="${n} stat points"><input type="number" min="0" max="32" data-s="${i}" value="${s.sps[i]}" aria-label="${n} stat points"><b data-fin="${i}"></b></div>`).join('')}
+ <div class="bar" id="bar"></div><div id="tot"></div>`;upd()}
+function cards(){const L=team.filter(x=>x.sp),k=L.filter(x=>D.dex[id(x.sp)]).length;
+ $('rec').textContent=L.length?`${LD.dex?k:L.length} Pokémon recognized.`+(convd&&document.activeElement===$('out')?' EVs converted to stat points.':''):'Your six slots are waiting.';
+ $('team-cards').innerHTML=L.length?L.map(x=>{const b=D.dex[id(x.sp)],u=sid(x),c=TC[b&&b.types?b.types[0]:'']||'var(--ink)';
+  return`<div class="pc">${u?`<img src="${SU(u,0)}" data-sid="${u}" data-n="0" alt="" onerror="fb(this)">`:''}<pre style="--c:${c}"><b>${esc(x.sp)}</b>${esc(ex(x).slice(x.sp.length))}</pre></div>`}).join(''):'<div class="empty"><h2>Start with a Pokémon.</h2><p>The preview appears as soon as GroceryShop recognizes a set.</p><button class="bv pri">Build visually</button></div>'}
+function upd(){const s=team[cur],tot=s.sps.reduce((a,b)=>a+b,0),b=D.dex[id(s.sp)],e=$('ed');
+ if(team.map(x=>x.sp).join('|')!=lastSig)tabs();
+ setImg($('sp-img'),sid(s));
+ $('types').innerHTML=b&&b.types?b.types.map(x=>`<span class="ty" style="--c:${TC[x]||'#aaa'}">${x}</span>`).join(''):'';
+ $('bar').innerHTML=s.sps.map((v,i)=>`<i style="flex:${v};background:var(--s-${i})"></i>`).join('')+`<i style="flex:${Math.max(66-tot,0)}"></i>`;
+ $('tot').textContent=`${tot} / 66 points`+(tot>66?' - over the limit':'');$('tot').className=tot>66?'bad':'';
+ e.querySelectorAll('[data-s]').forEach(x=>{if(+x.value!==s.sps[+x.dataset.s])x.value=s.sps[+x.dataset.s]});
+ e.querySelectorAll('[data-fin]').forEach(x=>x.textContent=fin(s,+x.dataset.fin));
+ e.querySelectorAll('[data-base]').forEach(x=>x.textContent=b&&b.baseStats?b.baseStats[['hp','atk','def','spa','spd','spe'][+x.dataset.base]]:'');
+ e.querySelectorAll('[data-mod]').forEach(x=>{const i=+x.dataset.mod,m=nm(s,i);x.textContent=i&&m!=10?(m>10?'+':'-'):'--';x.className=m>10&&i?'p':m<10&&i?'m':''});
+ e.querySelectorAll('input[data-d]').forEach(x=>x.classList.toggle('warn',!!x.value&&!!LD[x.dataset.d]&&!D[x.dataset.d][id(x.value)]));
+ if(document.activeElement!==$('out'))$('out').value=team.map(ex).filter(Boolean).join('\n\n');cards();save()}
+/* dropdowns */
+const dd=$('dd');let ai=null,items=[],hi=0;
+const opts=k=>{if(k=='abil'){const b=D.dex[id(team[cur].sp)];if(b&&b.abilities)return[...new Set(Object.values(b.abilities))]}return OP[k]};
+function pos(){if(!ai)return;const r=ai.getBoundingClientRect();dd.style.left=r.left+'px';dd.style.top=r.bottom+2+'px';dd.style.width=r.width+'px'}
+function hidedd(){dd.hidden=true;ai=null}
+function showdd(inp,all){ai=inp;const q=all?'':id(inp.value),a=opts(inp.dataset.d)||[];
+ items=(q?[...a.filter(n=>id(n).startsWith(q)),...a.filter(n=>!id(n).startsWith(q)&&id(n).includes(q))]:a).slice(0,150);hi=0;
+ dd.innerHTML=items.map((n,i)=>`<li data-i="${i}"${i?'':' class="on"'}>${esc(n)}</li>`).join('')||'<li class="no">No matches. Typing a custom name is fine.</li>';pos();dd.hidden=false}
+function mark(){[...dd.children].forEach((l,i)=>l.classList.toggle('on',i==hi));const l=dd.children[hi];if(l)l.scrollIntoView({block:'nearest'})}
+function pick(n){const t=ai;t.value=n;hidedd();$('ed').oninput({target:t});$('ed').onchange({target:t});
+ if(t.dataset.f=='sp'){const b=D.dex[id(n)];if(b&&b.abilities){const al=Object.values(b.abilities);if(!al.includes(team[cur].ab)){team[cur].ab=al[0];render()}}}}
+dd.onmousedown=e=>{e.preventDefault();const i=e.target.dataset.i;if(i!=null)pick(items[+i])};
+$('ed').addEventListener('focusin',e=>{if(e.target.dataset.d){e.target.select();showdd(e.target,true)}});
+$('ed').addEventListener('click',e=>{if(e.target.dataset.d&&dd.hidden)showdd(e.target,true)});
+$('ed').addEventListener('focusout',hidedd);
+$('ed').addEventListener('keydown',e=>{if(!ai||dd.hidden)return;
+ if(e.key=='ArrowDown'){hi=Math.min(hi+1,items.length-1);mark();e.preventDefault()}
+ else if(e.key=='ArrowUp'){hi=Math.max(hi-1,0);mark();e.preventDefault()}
+ else if(e.key=='Enter'&&items[hi]){pick(items[hi]);e.preventDefault()}else if(e.key=='Escape')hidedd()});
+addEventListener('scroll',pos,true);addEventListener('resize',pos);
+$('tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(b){cur=+b.dataset.t;render()}};
+$('ed').oninput=e=>{const t=e.target,s=team[cur];
+ if(t.dataset.f)s[t.dataset.f]=t.value;else if(t.dataset.m)s.mv[+t.dataset.m]=t.value;
+ else if(t.dataset.s)s.sps[+t.dataset.s]=Math.max(0,Math.min(32,Math.round(+t.value)||0));
+ upd();if(t.dataset.d&&e.type=='input')showdd(t)};
+$('ed').onchange=e=>{const t=e.target;if(t.dataset.d){const n=norm(D[t.dataset.d],t.value);if(n!==t.value){t.value=n;$('ed').oninput({target:t})}}};
+const open=o=>{$('drawer').hidden=!o;document.body.style.overflow=o?'hidden':''};$('done').onclick=()=>open(false);document.addEventListener('click',e=>{if(e.target.closest('.bv'))open(true)});$('more').onclick=()=>{$('md').hidden=!$('md').hidden};
+
+const copy=async()=>{try{await navigator.clipboard.writeText($('out').value)}catch(e){$('out').select();document.execCommand('copy')}say('Copied. In Showdown: Teambuilder > New team > Import/Export, then paste.')};
+$('copy').onclick=copy;
+
+$('dl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('out').value],{type:'text/plain'}));a.download=($('tname').value.trim().replace(/[^\w\- ]+/g,'')||'groceryshop-team')+'.txt';a.click();URL.revokeObjectURL(a.href)};
+$('clr').onclick=()=>{if(confirm('Clear all six slots?')){team=Array.from({length:6},blank);cur=0;render()}};
+$('out').oninput=()=>{convd=false;const p=parse($('out').value);team=Array.from({length:6},(_,i)=>p[i]||blank());cur=0;render()};
+try{$('tname').value=localStorage.getItem('champ-tname')||''}catch(e){}$('tname').oninput=()=>{try{localStorage.setItem('champ-tname',$('tname').value)}catch(e){}};
+try{$('rep').value=localStorage.getItem('champ-rep')||''}catch(e){}
+$('rep').oninput=()=>{try{localStorage.setItem('champ-rep',$('rep').value)}catch(e){}};
+(async()=>{render();window.exports=window.exports||{};
+ const ld=(f,v)=>new Promise(r=>{const e=document.createElement('script');e.src='https://play.pokemonshowdown.com/data/'+f+'.js';e.onload=()=>r(window[v]||window.exports[v]||null);e.onerror=()=>r(null);document.head.appendChild(e)});
+ const [dx,mv,it,ab,al]=await Promise.all([['pokedex','BattlePokedex'],['moves','BattleMovedex'],['items','BattleItems'],['abilities','BattleAbilities'],['aliases','BattleAliases']].map(a=>ld(...a)));
+ const alias=al||{};
+ [[dx,'dex'],[mv,'moves'],[it,'items'],[ab,'abil']].forEach(([T,K])=>{if(!T)return;const p={};for(const k in alias){const c=T[id(alias[k])];if(c&&!(k in T))p[k]=c}D[K]=Object.assign(Object.create(p),T);LD[K]=true});
+ if(LD.dex)OP.dex=names(D.dex,x=>x.num>0);if(LD.moves)OP.moves=names(D.moves);if(LD.items)OP.items=names(D.items);if(LD.abil)OP.abil=names(D.abil);
+ if(!Object.keys(LD).length)say("Could not load Pokemon Showdown's data files, so dropdown lists and sprites are unavailable. Check your connection and reload.");tabs();upd()})();
+</script></body></html>
