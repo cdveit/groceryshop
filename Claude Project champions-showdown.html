@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Champions Team Sheet to Showdown</title>
+<style>
+:root{--bg:#e9eef4;--card:#fff;--ink:#16202b;--mute:#586676;--line:#cfd7e1;--acc:#2f4bff;--on:#fff;--bad:#c62828;--s0:#e5484d;--s1:#f08c00;--s2:#e8c300;--s3:#3b82f6;--s4:#2f9e6b;--s5:#c154c1;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#0e151d;--card:#17212c;--ink:#e8eef5;--mute:#91a1b3;--line:#2b3949;--acc:#8392ff;--on:#0e151d;--bad:#ff8a80}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1040px;margin:0 auto;padding:22px 16px 48px}
+h1{font-size:1.65rem;margin:0 0 4px;letter-spacing:-.02em}h2{font-size:1.05rem;margin:0 0 10px}
+.sub{color:var(--mute);margin:0 0 18px;max-width:60ch}
+.grid{display:grid;gap:16px;grid-template-columns:1fr}
+@media(min-width:880px){.grid{grid-template-columns:1.1fr 1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+#tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
+@media(min-width:520px){#tabs{grid-template-columns:repeat(6,1fr)}}
+button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 10px;min-height:40px}
+#tabs button{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.85rem}
+#tabs [aria-selected=true],.pri{background:var(--acc);color:var(--on);border-color:var(--acc);font-weight:600}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+label{display:block;font-size:.85rem;color:var(--mute);margin-bottom:10px}
+input,select,textarea{display:block;width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-top:3px}
+input.warn{border-color:var(--bad)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.st{display:grid;grid-template-columns:34px 1fr 62px 44px;gap:8px;align-items:center;margin-bottom:4px}
+.st input{margin:0}.st input[type=range]{padding:0;background:none;border:0;accent-color:var(--acc)}
+.st b{text-align:right;font-variant-numeric:tabular-nums}.st span{font-size:.85rem;color:var(--mute)}
+.bar{display:flex;gap:2px;height:16px;border-radius:8px;overflow:hidden;background:var(--line);margin:10px 0 4px}
+.bar i{display:block;min-width:0}.bar i:last-child{background:transparent}
+#tot{font-size:.85rem;color:var(--mute)}#tot.bad{color:var(--bad);font-weight:600}
+textarea{font:13px/1.4 ui-monospace,Menlo,Consolas,monospace;resize:vertical}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+details{margin-top:8px}summary{cursor:pointer;font-weight:600;padding:6px 0}
+#status,#msg,footer{font-size:.82rem;color:var(--mute);margin:6px 0 0}
+</style></head><body><main>
+<h1>Champions Team Sheet to Showdown</h1>
+<p class="sub">Build your six by hand or paste a team in. Copy the result into Showdown's Teambuilder with Import/Export.</p>
+<div class="grid">
+<section><div id="tabs" role="tablist"></div><div id="ed" class="card"></div></section>
+<section class="card"><h2>Showdown text</h2>
+<textarea id="out" rows="16" readonly aria-label="Showdown team text"></textarea>
+<div class="row"><button id="copy" class="pri">Copy team</button><button id="dl">Download .txt</button><button id="clr">Clear all</button></div>
+<label>Replica code (saved in this browser only)<input id="rep" maxlength="10" placeholder="10 characters" autocomplete="off"></label>
+<details><summary>Import from Showdown text</summary>
+<textarea id="inp" rows="8" placeholder="Paste a team here. Classic EV spreads are converted to stat points."></textarea>
+<div class="row"><button id="imp">Import into slots</button></div><p id="msg"></p></details>
+<p id="status">Loading Showdown data for autocomplete...</p></section>
+</div>
+<footer>Unofficial fan tool, not affiliated with Nintendo, The Pokemon Company, or Pokemon Showdown. Legality and regulation rules are not checked.</footer>
+<datalist id="dl-sp"></datalist><datalist id="dl-it"></datalist><datalist id="dl-mv"></datalist><datalist id="dl-ab"></datalist>
+</main><script>
+const $=i=>document.getElementById(i),ST=['HP','Atk','Def','SpA','SpD','Spe'],NL='habcds';
+const SM={hp:0,atk:1,def:2,spa:3,spatk:3,satk:3,spd:4,spdef:4,sdef:4,spe:5,speed:5};
+const NAT={Lonely:'ab',Brave:'as',Adamant:'ac',Naughty:'ad',Bold:'ba',Relaxed:'bs',Impish:'bc',Lax:'bd',Timid:'sa',Hasty:'sb',Jolly:'sc',Naive:'sd',Modest:'ca',Mild:'cb',Quiet:'cs',Rash:'cd',Calm:'da',Gentle:'db',Sassy:'ds',Careful:'dc'};
+const NEUT=['Hardy','Docile','Serious','Bashful','Quirky'];
+const id=s=>(s||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const blank=()=>({sp:'',item:'',ab:'',nat:'',sps:[0,0,0,0,0,0],mv:['','','','']});
+const D={dex:{},moves:{},items:{},abil:{}},LD={};let cur=0,team,convd=false;
+try{team=JSON.parse(localStorage.getItem('champ-team'))}catch(e){}
+if(!Array.isArray(team)||team.length!=6)team=Array.from({length:6},blank);
+const save=()=>{try{localStorage.setItem('champ-team',JSON.stringify(team))}catch(e){}};
+const names=(o,f)=>Object.values(o).filter(x=>x&&x.name&&!['CAP','Custom'].includes(x.isNonstandard)&&(!f||f(x))).map(x=>x.name).sort();
+const fill=(i,a)=>$(i).innerHTML=a.map(n=>`<option value="${esc(n)}">`).join('');
+const norm=(t,n)=>{const x=t[id(n)];return x&&x.name?x.name:n};
+const natLabel=n=>NAT[n]?`${n} (+${ST[NL.indexOf(NAT[n][0])]} -${ST[NL.indexOf(NAT[n][1])]})`:n;
+const fin=(s,i)=>{const b=D.dex[id(s.sp)];if(!b||!b.baseStats)return'';const base=b.baseStats[['hp','atk','def','spa','spd','spe'][i]],p=s.sps[i];
+ if(i==0)return base+p+75;const n=NAT[s.nat]||'',m=n[0]&&NL.indexOf(n[0])==i?11:n[1]&&NL.indexOf(n[1])==i?9:10;return Math.floor((base+p+20)*m/10)};
+function ex(s){if(!s.sp)return'';const L=[s.sp+(s.item?' @ '+s.item:'')];if(s.ab)L.push('Ability: '+s.ab);L.push('Level: 50');
+ const e=s.sps.map((v,i)=>v?v+' '+ST[i]:'').filter(Boolean).join(' / ');if(e)L.push('EVs: '+e);
+ if(s.nat)L.push(s.nat+' Nature');s.mv.filter(Boolean).forEach(m=>L.push('- '+m));return L.join('\n')}
+const conv=e=>{const r=e.map(v=>v>=4?Math.min(32,((v-4)>>3)+1):0);let t=r.reduce((a,b)=>a+b,0);while(t-->66)r[r.indexOf(Math.max(...r))]--;return r};
+function parse(t){return t.replace(/\r/g,'').split(/\n\s*\n/).map(b=>b.trim()).filter(Boolean).slice(0,6).map(b=>{
+ const s=blank(),L=b.split('\n').map(x=>x.trim());let[l,it]=L[0].split(' @ ');l=l.trim().replace(/\s\((M|F)\)$/,'');
+ const m=l.match(/^.*\(([^()]+)\)$/);s.sp=norm(D.dex,m?m[1]:l);s.item=norm(D.items,(it||'').trim());let ev=null,mc=0;
+ L.slice(1).forEach(x=>{
+  if(/^ability:/i.test(x))s.ab=norm(D.abil,x.slice(8).trim());
+  else if(/^evs:/i.test(x)){ev=[0,0,0,0,0,0];x.slice(4).split('/').forEach(p=>{const q=p.trim().match(/^(\d+)\s*(\w+)$/);if(q&&q[2].toLowerCase() in SM)ev[SM[q[2].toLowerCase()]]=+q[1]})}
+  else if(/ nature$/i.test(x)){const n=x.replace(/ nature$/i,'').trim(),k=n.charAt(0).toUpperCase()+n.slice(1).toLowerCase();if(NAT[k]||NEUT.includes(k))s.nat=k}
+  else if(x[0]=='-'&&mc<4)s.mv[mc++]=norm(D.moves,x.slice(1).trim())});
+ if(ev){if(ev.some(v=>v>32)||ev.reduce((a,b)=>a+b,0)>66){s.sps=conv(ev);convd=true}else s.sps=ev}return s})}
+function render(){
+ $('tabs').innerHTML=team.map((s,i)=>`<button role="tab" aria-selected="${i==cur}" data-t="${i}">${esc(s.sp||'Empty '+(i+1))}</button>`).join('');
+ const s=team[cur],no=Object.keys(NAT).concat(NEUT).sort().map(n=>`<option value="${n}"${s.nat==n?' selected':''}>${natLabel(n)}</option>`).join('');
+ $('ed').innerHTML=`<label>Pokemon<input data-f="sp" data-d="dex" list="dl-sp" autocomplete="off" value="${esc(s.sp)}"></label>
+ <div class="two"><label>Item<input data-f="item" data-d="items" list="dl-it" autocomplete="off" value="${esc(s.item)}"></label>
+ <label>Ability<input data-f="ab" data-d="abil" list="dl-ab" autocomplete="off" value="${esc(s.ab)}"></label></div>
+ <label>Nature<select data-f="nat"><option value="">None</option>${no}</select></label>
+ <div class="two">${s.mv.map((m,i)=>`<label>Move ${i+1}<input data-m="${i}" data-d="moves" list="dl-mv" autocomplete="off" value="${esc(m)}"></label>`).join('')}</div>
+ <h2>Stat points (level 50)</h2>${ST.map((n,i)=>`<div class="st"><span>${n}</span><input type="range" min="0" max="32" data-s="${i}" value="${s.sps[i]}" aria-label="${n} stat points"><input type="number" min="0" max="32" data-s="${i}" value="${s.sps[i]}" aria-label="${n} stat points"><b data-fin="${i}"></b></div>`).join('')}
+ <div class="bar" id="bar"></div><div id="tot"></div>`;upd()}
+function upd(){const s=team[cur],tot=s.sps.reduce((a,b)=>a+b,0),b=D.dex[id(s.sp)];
+ $('tabs').children[cur].textContent=s.sp||'Empty '+(cur+1);
+ $('bar').innerHTML=s.sps.map((v,i)=>`<i style="flex:${v};background:var(--s${i})"></i>`).join('')+`<i style="flex:${Math.max(66-tot,0)}"></i>`;
+ $('tot').textContent=`${tot} / 66 points`+(tot>66?' - over the limit':'');$('tot').className=tot>66?'bad':'';
+ $('ed').querySelectorAll('[data-s]').forEach(e=>{if(+e.value!==s.sps[+e.dataset.s])e.value=s.sps[+e.dataset.s]});
+ $('ed').querySelectorAll('[data-fin]').forEach(e=>e.textContent=fin(s,+e.dataset.fin));
+ $('ed').querySelectorAll('input[data-d]').forEach(e=>e.classList.toggle('warn',!!e.value&&!!LD[e.dataset.d]&&!D[e.dataset.d][id(e.value)]));
+ if(LD.abil)fill('dl-ab',b&&b.abilities?[...new Set(Object.values(b.abilities))]:names(D.abil));
+ $('out').value=team.map(ex).filter(Boolean).join('\n\n');save()}
+$('tabs').onclick=e=>{const i=e.target.dataset.t;if(i!=null){cur=+i;render()}};
+$('ed').oninput=e=>{const t=e.target,s=team[cur];
+ if(t.dataset.f)s[t.dataset.f]=t.value;else if(t.dataset.m)s.mv[+t.dataset.m]=t.value;
+ else if(t.dataset.s)s.sps[+t.dataset.s]=Math.max(0,Math.min(32,Math.round(+t.value)||0));upd()};
+$('ed').onchange=e=>{const t=e.target;if(t.dataset.d){const n=norm(D[t.dataset.d],t.value);if(n!==t.value){t.value=n;$('ed').oninput({target:t})}}};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('out').value)}catch(e){$('out').select();document.execCommand('copy')}$('status').textContent='Copied. In Showdown: Teambuilder > New team > Import/Export, then paste.'};
+$('dl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('out').value],{type:'text/plain'}));a.download='champions-team.txt';a.click();URL.revokeObjectURL(a.href)};
+$('clr').onclick=()=>{if(confirm('Clear all six slots?')){team=Array.from({length:6},blank);cur=0;render()}};
+$('imp').onclick=()=>{convd=false;const p=parse($('inp').value);if(!p.length){$('msg').textContent='No Pokemon found. Paste Showdown-format text, with a blank line between Pokemon.';return}
+ team=Array.from({length:6},(_,i)=>p[i]||blank());cur=0;render();$('msg').textContent=`Imported ${p.length} Pokemon.`+(convd?' Classic EVs were converted to stat points (first point = 4 EVs, each extra = 8). Check the spreads.':'')};
+try{$('rep').value=localStorage.getItem('champ-rep')||''}catch(e){}
+$('rep').oninput=()=>{try{localStorage.setItem('champ-rep',$('rep').value)}catch(e){}};
+(async()=>{render();const k=['pokedex','moves','items','abilities'],K=['dex','moves','items','abil'],S='https://play.pokemonshowdown.com/data/';
+ const r=await Promise.allSettled(k.map(n=>fetch(S+n+'.json').then(x=>x.json())));
+ r.forEach((x,i)=>{if(x.status=='fulfilled'){D[K[i]]=x.value;LD[K[i]]=true}});
+ if(LD.dex)fill('dl-sp',names(D.dex,x=>x.num>0));if(LD.moves)fill('dl-mv',names(D.moves));if(LD.items)fill('dl-it',names(D.items));
+ $('status').textContent=Object.keys(LD).length?'Autocomplete ready. Names come from Showdown, so very new Pokemon or moves may be missing.':'Could not load Showdown data, so autocomplete is off. You can still type names exactly as Showdown spells them.';upd()})();
+</script></body></html>
