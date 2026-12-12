@@ -221,6 +221,15 @@ input[type=checkbox]{display:inline-block;width:16px;height:16px;padding:0;margi
 .qrb .qrc{font-size:.74rem;line-height:1.25;color:var(--mute);max-width:12em}.qrb .qrc b{display:block;color:var(--ink);font-size:.82rem}
 .qrb svg,.qrm svg{display:block;background:#fff}
 .qrb svg{width:92px;height:92px;flex:none;border-radius:6px}
+/* top-right corner of the page: pinned to the header, which keeps room for it */
+.top .qrb{margin:0;padding:4px;gap:8px;border-radius:10px}
+.top .qrb svg{width:76px;height:76px;border-radius:5px}
+.top .qrb .qrc{display:none;font-size:.7rem;max-width:7.5em}.top .qrb .qrc b{font-size:.76rem}
+@media(min-width:560px){header.top{position:relative;padding-right:112px}
+ .top .qrb{position:absolute;top:8px;right:12px;z-index:7;box-shadow:0 3px 12px #0b121a24}}
+@media(min-width:560px) and (max-width:1099px){header.top{min-height:98px}}
+@media(min-width:860px) and (max-width:1099px){.split{min-height:calc(100vh - 98px)}}
+@media(min-width:1200px){header.top{padding-right:216px}.top .qrb .qrc{display:block}}
 .qrd{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:#0b121a99;padding:16px}.qrd[hidden]{display:none}
 .qrm{background:var(--card);border-radius:14px;padding:18px 20px 16px;max-width:360px;width:100%;box-shadow:0 12px 40px #0006;text-align:center;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow-y:auto;overscroll-behavior:contain}
 .qrm h3{margin:0;font-size:1.1rem}.qrm p{font-size:.82rem;color:var(--mute);margin:6px 0}
@@ -247,15 +256,20 @@ input[type=checkbox]{display:inline-block;width:16px;height:16px;padding:0;margi
 #rcvo .sw{justify-content:center;margin:6px 0}
 .rcvb{display:none;margin:0;padding:8px 12px;font-weight:600;flex:none;width:auto}
 @media(max-width:559px){.rcvb{display:inline-block}}
+
+/* ---- v3.2: one-click Dex # and A-Z sort buttons ---- */
+.sb.sbn{padding:2px 12px;font-weight:600}.sb.sbn::before{display:none}
+.sb.sbn.on::after{content:"\2191"}.sb.sbn.on.rv::after{content:"\2193"}
+.sbsep{width:1px;align-self:stretch;margin:4px 3px;background:var(--line)}
 </style></head><body>
 <header class="top"><div class="brand"><span class="logo">G</span>GroceryShop</div><h1>Pokémon Champions Team Builder</h1>
-<div class="acts"><button id="clr">Clear</button><button id="scan">Import Media</button><button id="stop" hidden>Stop scan</button><button class="bv">Team Builder</button><input id="fi" type="file" accept="image/*,video/*,.mp4,.m4v,.mov,.webm,.mkv,.avi,.3gp,.3g2,.mts,.m2ts,.ts,.wmv,.flv,.mpg,.mpeg,.ogv" multiple hidden><input id="fd" type="file" accept="image/*,video/*,.mp4,.m4v,.mov,.webm,.mkv,.avi,.3gp,.3g2,.mts,.m2ts,.ts,.wmv,.flv,.mpg,.mpeg,.ogv" webkitdirectory multiple hidden><button id="dl">Export (.txt)</button><button id="copy" class="pri">Copy box</button></div></header>
+<div class="acts"><button id="clr">Clear</button><button id="scan">Import Media</button><button id="stop" hidden>Stop scan</button><button class="bv">Team Builder</button><input id="fi" type="file" accept="image/*,video/*,.mp4,.m4v,.mov,.webm,.mkv,.avi,.3gp,.3g2,.mts,.m2ts,.ts,.wmv,.flv,.mpg,.mpeg,.ogv" multiple hidden><input id="fd" type="file" accept="image/*,video/*,.mp4,.m4v,.mov,.webm,.mkv,.avi,.3gp,.3g2,.mts,.m2ts,.ts,.wmv,.flv,.mpg,.mpeg,.ogv" webkitdirectory multiple hidden><button id="dl">Export (.txt)</button><button id="copy" class="pri">Copy box</button></div><button id="qrb" class="qrb" type="button" hidden aria-haspopup="dialog" title="Scan with your iPhone camera to open the Live Box on your phone"><span class="qrc"><b>Open on your phone</b>Scan with the iPhone camera</span><span id="qrs"></span></button></header>
 <div class="split">
 <section class="left"><div class="lh"><div><p class="lbl">SHOWDOWN EXPORT</p><p class="hint">Your whole box in Showdown format. Type or paste, with a blank line between Pokémon. Holds up to 1,000. To export just your team of 6, tick them in the Live Box and use Copy team there.</p></div><button id="more">+ More details</button></div>
 <div id="md" hidden><div class="row"><button id="scanf">Scan a folder of captures (skips files already read)</button><button id="rseen">Forget scanned files</button></div><p class="hint">Scan reads screenshots and screen recordings. For a recording, open your Pokémon box and scroll through it with the stats panel showing: each Pokémon is read as it passes (about the length of the clip to read, longer on a phone). The box screen does not show items, so scan a Moves &amp; More screenshot to fill those in. Natures are worked out from the stats.</p><pre id="log"></pre><label>Replica code (saved in this browser only)<input id="rep" maxlength="10" placeholder="10 characters" autocomplete="off"></label></div>
 <label class="tn">Team name <small>(optional)</small><input id="tname" placeholder="Sample OU Team" autocomplete="off"></label>
 <textarea id="out" spellcheck="false" aria-label="Showdown team text"></textarea><p class="foot">Drafts stay in this browser.</p></section>
-<section class="right" id="rp"><div class="rh"><div><h2 class="lvh"><span class="led" aria-hidden="true"></span>Live Box</h2><p class="hint" id="rec"></p></div><button id="rcvb" class="rcvb" type="button">Receive box</button><button id="qrb" class="qrb" type="button" hidden aria-haspopup="dialog" title="Scan with your iPhone camera to open the Live Box on your phone"><span class="qrc"><b>Open on your phone</b>Scan with the iPhone camera</span><span id="qrs"></span></button></div>
+<section class="right" id="rp"><div class="rh"><div><h2 class="lvh"><span class="led" aria-hidden="true"></span>Live Box</h2><p class="hint" id="rec"></p></div><button id="rcvb" class="rcvb" type="button">Receive box</button></div>
 <div id="tray" class="tray" role="region" aria-label="My team of six"></div>
 <div id="flt" class="flt" role="search" aria-label="Filter your box">
 <div class="fr1"><label class="fq"><span class="sr">Search by name or Dex number</span><input id="fq" type="search" placeholder="Search name or Dex number" autocomplete="off" maxlength="40"></label><div class="seg" role="group" aria-label="View"><button data-v="box">Box</button><button data-v="list">List</button></div><label class="sw nm" id="fdetl"><input type="checkbox" id="fdet">Show details on tiles</label></div>
@@ -414,7 +428,7 @@ const isNum=k=>k!='scan'&&k!='name'&&k!='dex';
 const dirTxt=()=>{const k=FL.sort,r=FL.rev;return k=='scan'?(r?'Last to first':'First to last'):k=='name'?(r?'Z to A':'A to Z'):k=='dex'?(r?'High to low':'Low to high'):(r?'Low to high':'High to low')};
 const dirDown=()=>isNum(FL.sort)?!FL.rev:FL.rev;
 /* the number being sorted on, shown on each tile */
-function sortVal(m){const k=FL.sort;if(!isNum(k))return'';const v=valOf(m,k);if(v==null||isNaN(v))return'';return k=='tot'?v+' points':k=='bst'?'Base total '+v:k.slice(0,2)=='bs'?ST[+k[2]]+' base '+v:k.slice(0,2)=='st'?ST[+k[2]]+' '+v:ST[+k[2]]+' '+v+' points'}
+function sortVal(m){const k=FL.sort;if(k=='dex')return m.b&&m.b.num?'Dex #'+String(m.b.num).padStart(4,'0'):'';if(!isNum(k))return'';const v=valOf(m,k);if(v==null||isNaN(v))return'';return k=='tot'?v+' points':k=='bst'?'Base total '+v:k.slice(0,2)=='bs'?ST[+k[2]]+' base '+v:k.slice(0,2)=='st'?ST[+k[2]]+' '+v:ST[+k[2]]+' '+v+' points'}
 /* ---- team of six ---- */
 const teamText=()=>picks.map(byU).filter(Boolean).map(ex).join('\n\n');
 function togPick(u,want){const k=picks.indexOf(u),on=want==null?k<0:want;
@@ -607,7 +621,7 @@ function initBox(){
  const inp=(k,b,l)=>`<input inputmode="numeric" maxlength="3" data-r="${k}" data-b="${b}" placeholder="${b}" aria-label="${l}">`;
  const og=(l,ks)=>`<optgroup label="${l}">${ks.map(k=>`<option value="${k}">${SORTL[k]}</option>`).join('')}</optgroup>`;
  $('fs').innerHTML=og('Box',['scan','name','dex'])+og('Base stat',[...ST.map((n,i)=>'bs'+i),'bst'])+og('Final stat at level 50',ST.map((n,i)=>'st'+i))+og('Stat points',[...ST.map((n,i)=>'sp'+i),'tot']);
- $('fsb').innerHTML=ST.map((n,i)=>`<button class="sb" data-s="st${i}" style="--c:var(--s-${i})" aria-pressed="false" title="Sort by ${SN[i]}">${n}</button>`).join('');
+ $('fsb').innerHTML='<button class="sb sbn" data-s="dex" aria-pressed="false" title="Sort by Pokédex number (press again to reverse)">Dex #</button><button class="sb sbn" data-s="name" aria-pressed="false" title="Sort alphabetically (press again to reverse)">A–Z</button><span class="sbsep" aria-hidden="true"></span>'+ST.map((n,i)=>`<button class="sb" data-s="st${i}" style="--c:var(--s-${i})" aria-pressed="false" title="Sort by ${SN[i]}">${n}</button>`).join('');
  $('fdet').onchange=()=>{FL.det=$('fdet').checked;try{localStorage.setItem('champ-tdet',FL.det?'1':'0')}catch(e){}boxNow()};
  rsBuild();
  $('fq').oninput=()=>{FL.q=$('fq').value.trim().slice(0,40);boxNow()};

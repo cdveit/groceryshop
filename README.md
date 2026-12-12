@@ -6,10 +6,10 @@ A free, browser-only tool that turns Pokémon Champions screenshots and screen r
 
 ## What it does
 - **Import Media**: reads Switch or iPhone screenshots and box screen recordings (including iPhone HEVC `.mov`, which it converts in the page) and builds Showdown text.
-- **Live Box**: sprite grid of up to 1,000 Pokémon, with a team-of-six picker, search, type, ability, item, nature and move filters, base-stat range sliders, and sorting.
+- **Live Box**: sprite grid of up to 1,000 Pokémon, with a team-of-six picker, search, type, ability, item, nature and move filters, base-stat range sliders, and one-click sorting by **Dex #**, **A–Z** or any stat (press a button again to reverse it).
 - **Team Builder**: edit any Pokémon with stat-point sliders, a nature menu, and move menus that only list moves the Pokémon can learn in the latest Champions regulation.
 - **Export (.txt)**: copy or download the box or your team of six in Showdown format.
-- **QR code** beside the Live Box heading: scan it with an iPhone camera to open the site on your phone (the link ends in `#live-box`, which scrolls straight to the Live Box). Click it for a larger code.
+- **QR code** in the top-right corner of the page: scan it with an iPhone camera to open the site on your phone (the link ends in `#live-box`, which scrolls straight to the Live Box). Click it for a larger code.
 - **Send my box to the phone**: from that QR dialog, the PC shows a looping series of QR codes, about 30 Pokémon per code (a 184-Pokémon box is 7 codes; a full 1,000 is about 34). On the phone, tap **Receive box**, then **Start camera** and point it at the moving code. When every square turns green, choose **Add to my box** or **Replace my box**. You can also send just your team of six. The team name and replica code come along too.
 
 ### Notes on sending a box
