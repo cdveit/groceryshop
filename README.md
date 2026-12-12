@@ -9,6 +9,7 @@ A free, browser-only tool that turns Pokémon Champions screenshots and screen r
 - **Live Box**: sprite grid of up to 1,000 Pokémon, with a team-of-six picker, search, type, ability, item, nature and move filters, base-stat range sliders, and sorting.
 - **Team Builder**: edit any Pokémon with stat-point sliders, a nature menu, and move menus that only list moves the Pokémon can learn in the latest Champions regulation.
 - **Export (.txt)**: copy or download the box or your team of six in Showdown format.
+- **QR code** beside the Live Box heading: scan it with an iPhone camera to open the site on your phone (the link ends in `#live-box`, which scrolls straight to the Live Box). Your box is stored per browser, so use Copy box and paste it on the phone to bring it over.
 
 ## Files
 - `index.html`: the whole site in one file (about 2.9 MB, sprites included).
@@ -22,5 +23,7 @@ Repository **Settings → Pages → Build and deployment → Deploy from a branc
 The page works offline once its data is cached, but it can fetch these when online:
 - the OCR engine (Tesseract.js) and the video converter (ffmpeg.wasm, about 32 MB, cached after first use) from jsDelivr, with unpkg as a backup;
 - newer Pokémon data from Pokémon Showdown, and Champions move lists from the Showdown repository (checked at most once a day while the page is open).
+
+The QR code is drawn in the page with [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) 2.0.4 (MIT license, Kazuhiko Arase), so no network is needed for it.
 
 Unofficial fan tool, not affiliated with Nintendo, The Pokémon Company, or Pokémon Showdown. Names and stats come from Pokémon Showdown data; sprites are Pokémon HOME-style artwork from the PokéAPI sprites project.
